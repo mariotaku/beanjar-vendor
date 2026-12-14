@@ -11,7 +11,6 @@ class BeanjarLibepoxy < Formula
   sha256 "a6f08482749647394c36963c030ba97710ef49355677a1564e7d6c1211d628d5"
   license "MIT"
 
-
   keg_only "it is Beanjar's own build, used only by Beanjar's QEMU"
 
   depends_on "meson" => :build

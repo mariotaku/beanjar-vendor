@@ -12,7 +12,6 @@ class BeanjarQemu < Formula
   sha256 "ef786f2398cb5184600f69aef4d5d691efd44576a3cff4126d38d4c6fec87759"
   license "GPL-2.0-only"
 
-
   keg_only "it is Beanjar's own build and would clash with Homebrew's qemu"
 
   depends_on "ninja" => :build

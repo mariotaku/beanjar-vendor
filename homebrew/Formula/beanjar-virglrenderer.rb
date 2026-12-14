@@ -14,7 +14,6 @@ class BeanjarVirglrenderer < Formula
   version "1.3.0+git20261111.01637fc7+beanjar2"
   license "MIT"
 
-
   keg_only "it is Beanjar's own build, used only by Beanjar's QEMU"
 
   depends_on "libyaml" => :build
