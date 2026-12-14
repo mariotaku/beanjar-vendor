@@ -16,12 +16,16 @@ on:
     paths:
       - "angle/**"
       - "virglrenderer/**"
+      # the Linux build's (.github/workflows/virglrenderer.yml)
+      - "!virglrenderer/linux/**"
       - "qemu/**"
       - ".github/workflows/macos.yml"
   pull_request:
     paths:
       - "angle/**"
       - "virglrenderer/**"
+      # the Linux build's (.github/workflows/virglrenderer.yml)
+      - "!virglrenderer/linux/**"
       - "qemu/**"
       - ".github/workflows/macos.yml"
   workflow_dispatch:

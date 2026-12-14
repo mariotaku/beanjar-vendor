@@ -33,6 +33,9 @@ path = [
   "virglrenderer/VERSION",
   "virglrenderer/sources",
   "virglrenderer/NOTICE",
+  "virglrenderer/linux/VERSION",
+  "virglrenderer/linux/virglrenderer.sha256",
+  "virglrenderer/linux/NOTICE",
   "testguest/VERSION",
   "testguest/buildroot.sha256",
   "testguest/NOTICE",
@@ -62,10 +65,10 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "Mariotaku <git@mariotaku.me> and the Beanjar contributors"
 SPDX-License-Identifier = "MIT"
 
-# The virglrenderer patches are its open merge requests !1713 to !1719, by the author each names;
-# they change virglrenderer's MIT-licensed code and carry its licence.
+# The virglrenderer patches are its open merge requests !1713 to !1719 and Beanjar's fence fix, by
+# the author each names; they change virglrenderer's MIT-licensed code and carry its licence.
 [[annotations]]
-path = "virglrenderer/patches/virglrenderer/**.patch"
+path = ["virglrenderer/patches/virglrenderer/**.patch", "virglrenderer/linux/patches/**.patch"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "The authors named in each patch"
 SPDX-License-Identifier = "MIT"

@@ -1,0 +1,105 @@
+# SPDX-FileCopyrightText: Mariotaku <git@mariotaku.me> and the Beanjar contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Build the Linux virglrenderer tarball (virglrenderer 1.1.0 under /usr/lib/beanjar/virglrenderer)
+# for amd64 and arm64, each natively in a debian:trixie container, with
+# virglrenderer/linux/build.sh. Pushes and pull requests that touch virglrenderer/linux/ or this
+# workflow only check that it builds; a manual run uploads the tarballs as workflow artifacts.
+# Pushing a tag virglrenderer-<version>, where <version> is virglrenderer/linux/VERSION, builds
+# both and publishes them as a GitHub release with a SHA256SUMS file. The macOS build in
+# virglrenderer/ is the macOS workflow's (.github/workflows/macos.yml), and its releases, cut by
+# hand, are tagged virglrenderer-<version> too, with a +git version: this workflow leaves those.
+name: virglrenderer
+
+on:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "virglrenderer-*"
+      # the macOS build's own, released by hand (virglrenderer/README.md)
+      - "!virglrenderer-*+git*"
+    # path filters are not evaluated for tags
+    paths:
+      - "virglrenderer/linux/**"
+      - ".github/workflows/virglrenderer.yml"
+  pull_request:
+    paths:
+      - "virglrenderer/linux/**"
+      - ".github/workflows/virglrenderer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: virglrenderer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: virglrenderer (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    container: debian:trixie
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the tag
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(cat virglrenderer/linux/VERSION)
+          if [ "$TAG" != "virglrenderer-$version" ]; then
+            echo "tag $TAG does not match virglrenderer/linux/VERSION ($version)" >&2
+            exit 1
+          fi
+      - name: Build
+        run: sh virglrenderer/linux/build.sh "$GITHUB_WORKSPACE/build/virglrenderer-linux"
+      - name: Upload
+        if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: beanjar-virglrenderer-${{ matrix.arch }}
+          path: build/virglrenderer-linux/virglrenderer-*-${{ matrix.arch }}.tar.xz
+          if-no-files-found: error
+
+  release:
+    name: Release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: beanjar-virglrenderer-*
+          path: dist
+          merge-multiple: true
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd dist
+          version=${TAG#virglrenderer-}
+          set -- "virglrenderer-$version-amd64.tar.xz" "virglrenderer-$version-arm64.tar.xz"
+          for f in "$@"; do
+            [ -f "$f" ] || { echo "missing $f" >&2; ls -l; exit 1; }
+          done
+          sha256sum "$@" > SHA256SUMS
+          cat SHA256SUMS
+          gh release create "$TAG" --verify-tag --title "$TAG" \
+            --notes "virglrenderer for Debian 13 (amd64, arm64), built by virglrenderer/linux/build.sh; see virglrenderer/linux/README.md." \
+            "$@" SHA256SUMS

@@ -26,6 +26,7 @@ GitHub release named after the tag.
 | [`neatvnc/`](neatvnc/README.md) | `neatvnc-<version>-<arch>.tar.xz`: neatvnc 1.0.4 with V4L2 H.264 fixes, and aml 1.0, for `beanjar-vnc` | `.github/workflows/neatvnc.yml` |
 | [`ffmpeg/`](ffmpeg/README.md) | `ffmpeg-<version>-<arch>.tar.xz`: FFmpeg 7.1.5 with the V4L2 Request API hwaccels, under `/usr/lib/beanjar/ffmpeg` | `.github/workflows/ffmpeg.yml` |
 | [`ffmpeg-helper/`](ffmpeg-helper/README.md) | `ffmpeg-helper-<version>-<arch>.tar.xz`: the same FFmpeg with only the decoders, parsers and hardware decoding (VA-API, Vulkan, NVDEC, V4L2 request) of Beanjar's media helper, under `/usr/lib/beanjar/ffmpeg-helper` | `.github/workflows/ffmpeg-helper.yml` |
+| [`virglrenderer/linux/`](virglrenderer/linux/README.md) | `virglrenderer-<version>-<arch>.tar.xz`: virglrenderer 1.1.0, as Debian 13 builds it, with a fix for fences lost when a context is destroyed, under `/usr/lib/beanjar/virglrenderer`, for Beanjar's QEMU | `.github/workflows/virglrenderer.yml` |
 | [`angle/`](angle/README.md) | `angle-<version>-macos-<arch>.tar.xz`: ANGLE's `libEGL` and `libGLESv2` with the Metal backend, macOS only | `.github/workflows/macos.yml` |
 | [`virglrenderer/`](virglrenderer/README.md) | `virglrenderer-<version>-macos-<arch>.tar.xz`: virglrenderer from `main` with OpenGL ES host fixes, and libepoxy with EGL, macOS only | `.github/workflows/macos.yml` |
 | [`qemu/`](qemu/README.md) | `qemu-<version>-macos-<arch>.tar.xz`: the same QEMU for macOS | `.github/workflows/macos.yml` |

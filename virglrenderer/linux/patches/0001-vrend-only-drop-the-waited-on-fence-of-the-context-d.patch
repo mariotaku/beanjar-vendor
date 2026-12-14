@@ -1,0 +1,42 @@
+From f6d77d0e0b413c862f916bdfdb830a76b714a75a Mon Sep 17 00:00:00 2001
+From: Mariotaku <git@mariotaku.me>
+Date: Tue, 15 Dec 2026 12:00:00 +0900
+Subject: [PATCH] vrend: only drop the waited-on fence of the context destroyed
+
+vrend_free_fences_for_context() frees the fences of the context being
+destroyed, and marks the one fence the sync thread is waiting on
+invalid by clearing its context, since the thread still holds it. It
+did that to the waited-on fence whatever context it belonged to. When
+another context is destroyed while the sync thread waits on a fence,
+that fence's context is cleared, and vrend_renderer_check_fences()
+frees it as invalid when it signals, without retiring it: the write
+fence callback is never called for it.
+
+A VMM that creates all its fences on context 0, as QEMU's
+vhost-user-gpu does, then holds the command the fence belongs to until
+a later fence is retired, which may be minutes later on an idle guest;
+a guest waiting on that command, a compositor's page flip for
+instance, stalls as long.
+
+Mark the waited-on fence invalid only when it belongs to the context
+being destroyed, as the lists above it are filtered.
+---
+ src/vrend_renderer.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/vrend_renderer.c b/src/vrend_renderer.c
+index d0b7784f..40a97b36 100644
+--- a/src/vrend_renderer.c
++++ b/src/vrend_renderer.c
+@@ -7290,7 +7290,7 @@ static void vrend_free_fences_for_context(struct vrend_context *ctx)
+          if (fence->ctx == ctx)
+             free_fence_locked(fence);
+       }
+-      if (vrend_state.fence_waiting) {
++      if (vrend_state.fence_waiting && vrend_state.fence_waiting->ctx == ctx) {
+          /* mark the fence invalid as the sync thread is still waiting on it */
+          vrend_state.fence_waiting->ctx = NULL;
+       }
+-- 
+2.47.3
+

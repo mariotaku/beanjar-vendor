@@ -19,6 +19,8 @@ on:
       - "homebrew/**"
       - "angle/**"
       - "virglrenderer/**"
+      # the Linux build's (.github/workflows/virglrenderer.yml)
+      - "!virglrenderer/linux/**"
       - "qemu/**"
       - ".github/workflows/homebrew.yml"
   pull_request:
@@ -26,6 +28,8 @@ on:
       - "homebrew/**"
       - "angle/**"
       - "virglrenderer/**"
+      # the Linux build's (.github/workflows/virglrenderer.yml)
+      - "!virglrenderer/linux/**"
       - "qemu/**"
       - ".github/workflows/homebrew.yml"
   workflow_dispatch:
