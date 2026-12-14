@@ -4,7 +4,7 @@
 virgl (virtio-gpu 3D) driver, and [libepoxy](https://github.com/anholt/libepoxy), the OpenGL
 function loader it and QEMU use, built for macOS against ANGLE's EGL and OpenGL ES from
 [`angle/`](../angle/README.md). The macOS QEMU links both. On Debian, Beanjar uses Debian's own
-virglrenderer and libepoxy; neither is built here for Linux.
+libepoxy and a build of virglrenderer 1.1.0 with a fence fix, [`linux/`](linux/README.md).
 
 ## Version
 
@@ -27,8 +27,8 @@ other next to itself.
 
 ### Patches
 
-`patches/virglrenderer/` are virglrenderer's open merge requests !1713 to !1719, fixes for hosts
-whose OpenGL is OpenGL ES 3.0, as ANGLE on Metal is. They were opened on 2026-11-11 against
+`patches/virglrenderer/0001` to `0007` are virglrenderer's open merge requests !1713 to !1719,
+fixes for hosts whose OpenGL is OpenGL ES 3.0, as ANGLE on Metal is. They were opened on 2026-11-11 against
 `main` at `ec7b7cd91a30`, some stacked on others; here they are their seven distinct commits
 in order, applied to `01637fc76f59`, where they apply without conflict:
 
@@ -39,6 +39,11 @@ in order, applied to `01637fc76f59`, where they apply without conflict:
 - `0005` (!1717) zero-stride integer vertex attributes are read in their format.
 - `0006` (!1718) multisample textures through `GL_ANGLE_texture_multisample` on ES 3.0 hosts.
 - `0007` (!1719) the closest wrap mode an OpenGL ES host has.
+
+`0008` is Beanjar's own, not upstream: a context destroyed while the fence sync thread waits on a
+fence of another context no longer makes virglrenderer drop that fence without writing it back.
+It is the Linux build's patch ([`linux/README.md`](linux/README.md)), rebased onto `main`, where
+the code is in `src/vrend/vrend_renderer.c`; it applies after the seven above.
 
 `patches/libepoxy/0001`: libepoxy loads `libEGL.dylib` and `libGLESv2.dylib` by bare names on
 macOS, which `dlopen` looks for only in `DYLD_LIBRARY_PATH` and its fallback directories. The
