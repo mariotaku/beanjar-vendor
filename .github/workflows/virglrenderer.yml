@@ -16,8 +16,9 @@ on:
       - "**"
     tags:
       - "virglrenderer-*"
-      # the macOS build's own, released by hand (virglrenderer/README.md)
-      - "!virglrenderer-*+git*"
+      # the macOS build's own, released by hand (virglrenderer/README.md); + is special in a
+      # filter pattern
+      - '!virglrenderer-*\+git*'
     # path filters are not evaluated for tags
     paths:
       - "virglrenderer/linux/**"
